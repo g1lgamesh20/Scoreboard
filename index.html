@@ -30,6 +30,35 @@ footer{flex:0 0 50px;height:50px;min-width:0;display:flex;align-items:stretch;ov
 @media(prefers-reduced-motion:reduce){#score-alert.show{animation:none;opacity:1;visibility:visible}.score.score-flash{animation:none;color:var(--gold)}}
 @media(max-height:520px){header{padding:4px 12px}h1{font-size:18px;letter-spacing:1px}#clock{font-size:17px}#toolbar{min-height:27px;padding:2px 9px}button{padding:3px 7px;font-size:11px}#scoreboard{padding:5px;gap:5px}.game{padding:8px 12px}.team{gap:10px;margin:4px 0;padding:3px 6px}.logo{width:clamp(76px,10vw,109px);height:clamp(76px,10vw,109px);padding:0}.team-name{font-size:clamp(25px,3.2vw,39px)}.score{min-width:67px;font-size:clamp(48px,5.3vw,71px)}.game-header{font-size:11px}.game-footer{font-size:10px}footer{flex-basis:42px;height:42px}.ticker-label{padding:0 10px;font-size:12px}.ticker-item{padding:0 13px;font-size:15px;gap:7px}#updated{padding:0 6px;font-size:10px}#score-alert{top:12%;padding:12px 16px}}
 @media(max-width:520px){header{padding:8px}h1{font-size:clamp(17px,4vw,22px);letter-spacing:1px;gap:5px}.brand-text{letter-spacing:1px}#clock{font-size:15px}#scoreboard{padding:5px;gap:5px}.game{padding:7px}.team{gap:6px;padding:3px 4px}.logo{width:50px;height:50px;padding:0}.team-name{font-size:17px}.score{min-width:40px;font-size:32px}.ticker-label{padding:0 6px;font-size:10px}.ticker-item{font-size:13px;padding:0 10px;gap:6px}#updated{display:none}}
+
+/* SPORTS CENTRAL — STADIUM EDITION visual treatment. Functional code unchanged. */
+:root{--bg:#030817;--panel:#102d53;--blue:#00dcff;--green:#5cff9a;--red:#ff305c;--gold:#ffd44f;--text:#f8fcff;--muted:#bdd5ed}
+body{background:radial-gradient(ellipse at 50% -25%,#184b91 0%,#07182f 44%,#020714 100%)}
+header{position:relative;padding:11px 22px;background:linear-gradient(100deg,#062b61 0%,#104b9a 43%,#071b3d 78%,#040e22 100%);border-bottom:3px solid #19eaff;box-shadow:0 5px 24px #00aaff77,inset 0 -1px 0 #ffffff60}
+header:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(115deg,transparent 0,transparent 37px,#ffffff08 38px,#ffffff08 40px)}
+h1{filter:drop-shadow(0 3px 0 #001126)}.brand-text{color:#fff;text-shadow:2px 2px 0 #007bda,4px 4px 0 #032858,0 0 12px #3ff5ff,0 0 28px #008dff;letter-spacing:clamp(1px,.28vw,4px)}
+.brand-icon{filter:drop-shadow(0 0 10px #00eaff)}#clock{color:#c9fffa;text-shadow:0 0 8px #00eaff,0 0 18px #00eaff77}
+#toolbar{background:linear-gradient(90deg,#061a36,#0b2d53,#061a36);border-bottom:1px solid #2d79b3}#message{color:#d2e8ff;font-weight:700;text-shadow:0 0 8px #2aa8ff88}
+button{background:linear-gradient(180deg,#1d65a5,#0a315f);border:1px solid #55c8ff;box-shadow:0 0 10px #00caff44,inset 0 1px 0 #ffffff44}
+#scoreboard{gap:11px;padding:11px;background:radial-gradient(ellipse at center,#0c2c59aa,transparent 75%)}
+.game{isolation:isolate;border:2px solid #248ed2;border-radius:12px;background:radial-gradient(ellipse at 16% 0%,#1e5697 0%,#10345e 35%,#07172e 82%);box-shadow:inset 0 1px 0 #b8edff4a,inset 0 0 32px #1e85ed22,0 0 0 1px #031225,0 0 17px #008dff45,0 5px 12px #0009}
+.game:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.4;background:repeating-linear-gradient(0deg,transparent 0,transparent 7px,#c2f6ff07 8px,#c2f6ff07 9px)}
+.game.live{border-color:#48ffad;box-shadow:inset 0 1px 0 #d8ffe355,inset 0 0 32px #0bff8820,0 0 18px #21ffa66b,0 5px 12px #0009}.game.live::before{height:5px;background:linear-gradient(90deg,#00e5ff,#4aff9b,#00e5ff);box-shadow:0 0 14px #4aff9b}
+.game-header{color:#bdeeff;text-shadow:0 0 8px #00aaff66}.status-live{color:#64ffa4;text-shadow:0 0 10px #45ff8c}.status-final{color:#ffe179;text-shadow:0 0 10px #ffd34d77}
+.team{background:linear-gradient(90deg,#b8eaff1a,#3da6ff13 60%,#061a3600);border:1px solid #a0dcff27;border-radius:10px;box-shadow:inset 0 1px 0 #ffffff0c}
+.logo{filter:drop-shadow(0 0 3px #ffffffcc) drop-shadow(0 0 11px #a8eaffaa) drop-shadow(0 3px 3px #000c)}
+.team-name{color:#fff;text-shadow:0 2px 3px #000,0 0 10px #54aaff55}
+.score{color:#fff;text-shadow:0 0 9px #92ddff88,0 2px 2px #000}.game.live .score{color:#fff;text-shadow:0 0 13px #51caffaa}
+.score.winner,.game:not(.live) .score.winner{color:#ffe05d;text-shadow:0 0 8px #ffd34dcc,0 0 24px #ffb80099,0 2px 2px #000}
+.game-footer{color:#a9c9e8}
+footer{background:#041329;border-top:3px solid #23e6ff;box-shadow:0 -5px 18px #00caff44}
+.ticker-label{background:linear-gradient(115deg,#ff2453,#b50938);box-shadow:inset -2px 0 0 #ff91a7,5px 0 15px #ff245366;font-weight:1000}
+#ticker-window{background:linear-gradient(180deg,#10345b,#05152e)}.ticker-league{color:#6ceaff;text-shadow:0 0 7px #00cfff77}.ticker-live{color:#5cff9a}.ticker-final{color:#ffe05d}.ticker-separator{color:#30b9eb}
+#updated{background:#05162c;color:#b5d7f0;border-left:1px solid #28719e}
+#empty{background:radial-gradient(ellipse,#1c5794,#051329 70%)}#empty h2{color:#d7fbff;text-shadow:0 0 12px #00eaff,0 0 35px #00baff}
+#score-alert{border:3px solid #ffe16d;background:linear-gradient(110deg,#062957,#1169ad 50%,#062957);box-shadow:0 0 25px #00dfff,0 0 70px #ffd24d88,inset 0 0 25px #00dfff33}
+@media(max-height:520px){#scoreboard{padding:5px;gap:5px}.game{border-width:1px;border-radius:7px}header{padding:4px 12px}}
+@media(max-width:520px){#scoreboard{padding:5px;gap:5px}.game{border-width:1px;border-radius:7px}header{padding:8px}}
 </style>
 </head>
 <body>
