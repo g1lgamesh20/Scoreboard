@@ -69,13 +69,19 @@ footer{background:#041329;border-top:3px solid #23e6ff;box-shadow:0 -5px 18px #0
 @keyframes score-change-glow{0%,100%{box-shadow:none}12%,55%{box-shadow:0 0 12px #00eaff55,inset 0 0 8px #23ceff2b}85%{box-shadow:none}}
 @media(prefers-reduced-motion:reduce){.score-light-trail{display:none}.score.score-changed{animation:none}}
 
+
+/* Favorites: gold border only; no change to game order, logos or sizing. */
+.game.favorite-game{border:2px solid #f5cb53;box-shadow:inset 0 1px 0 #ffefad44,0 0 0 1px #634d16,0 0 15px #ffc85755,0 5px 12px #0009}
+.game.favorite-game.live{border-color:#ffe07a;box-shadow:inset 0 1px 0 #fff3b666,0 0 0 1px #78571c,0 0 20px #ffd34d75,0 5px 12px #0009}
+#score-alert-extra{margin-top:11px;color:#9eeaff;font:700 clamp(11px,1.55vw,15px) "Segoe UI",Arial,sans-serif;letter-spacing:.3px;line-height:1.4}
+@media(max-height:520px){#score-alert-extra{font-size:11px;margin-top:5px}}
 </style>
 </head>
 <body>
 <header><h1><span class="brand-icon" aria-hidden="true">🏟</span><span class="brand-text">Sports Central</span></h1><div id="clock">--:--:--</div></header>
 <div id="toolbar"><div id="message">Connecting to sports feeds...</div><button id="fullscreen">⛶ FULLSCREEN</button></div>
 <main id="scoreboard"><div id="empty"><h2>SPORTS CENTRAL</h2><div id="idle-clock">--:--</div><p>Connecting to live scores...</p></div></main>
-<div id="score-alert" role="alert" aria-live="assertive"><div id="score-alert-kicker">⚡ SCORE UPDATE ⚡</div><div id="score-alert-title">SCORE!</div><div id="score-alert-detail">A team has scored!</div></div>
+<div id="score-alert" role="alert" aria-live="assertive"><div id="score-alert-kicker">⚡ SCORE UPDATE ⚡</div><div id="score-alert-title">SCORE!</div><div id="score-alert-detail">A team has scored!</div><div id="score-alert-extra"></div></div>
 <footer><div class="ticker-label">SCORE CENTER</div><div id="ticker-window"><div id="ticker-track"><span class="ticker-item">CONNECTING TO LIVE SCORES...</span></div></div><div id="updated">STARTING</div></footer>
 <script>
 "use strict";
@@ -106,9 +112,56 @@ function teamDisplayName(team){return team?.team?.displayName||team?.team?.short
 function teamShortName(team){return team?.team?.abbreviation||team?.team?.shortDisplayName||team?.team?.name||"TEAM"}
 function teamLogo(team){return team?.team?.logo||""}
 function numericScore(team){const value=team?.score;if(value===null||value===undefined||value==="")return null;const n=Number(value);return Number.isFinite(n)?n:null}
-function showScoreAlert(changes){if(!changes.length)return;const alertBox=document.getElementById("score-alert"),title=document.getElementById("score-alert-title"),detail=document.getElementById("score-alert-detail"),kicker=document.getElementById("score-alert-kicker"),change=changes[0];const labels={"NFL":"TOUCHDOWN / SCORE UPDATE","NCAA FOOTBALL":"COLLEGE FOOTBALL SCORE","MLB":"RUN SCORED!","NBA":"BASKET!","NHL":"GOAL!","NCAA BASKETBALL":"BASKET!"};kicker.textContent=`⚡ ${labels[change.league]||"SCORE UPDATE"} ⚡`;title.textContent=`${change.team} SCORES!`;detail.textContent=`${change.awayName} ${change.awayScore} — ${change.homeName} ${change.homeScore}${changes.length>1?`  •  +${changes.length-1} other score update(s)`:""}`;alertBox.classList.remove("show");void alertBox.offsetWidth;alertBox.classList.add("show");clearTimeout(scoreAlertTimer);scoreAlertTimer=setTimeout(()=>alertBox.classList.remove("show"),5200)}
-function detectScoreChanges(games){const current=new Map(),changes=[];for(const game of games){const awayScore=numericScore(game.away),homeScore=numericScore(game.home);current.set(game.id,{awayScore,homeScore,league:game.league});if(!previousScores)continue;const prev=previousScores.get(game.id);if(!prev||!game.isLive)continue;if(awayScore!==null&&prev.awayScore!==null&&awayScore>prev.awayScore)changes.push({league:game.league,team:teamDisplayName(game.away),awayName:teamShortName(game.away),homeName:teamShortName(game.home),awayScore,homeScore:homeScore??"–"});if(homeScore!==null&&prev.homeScore!==null&&homeScore>prev.homeScore)changes.push({league:game.league,team:teamDisplayName(game.home),awayName:teamShortName(game.away),homeName:teamShortName(game.home),awayScore:awayScore??"–",homeScore})}previousScores=current;if(changes.length)showScoreAlert(changes)}
-function renderGame(game){const changed=markChangedScores(game);const away=game.away,home=game.home,awayName=teamDisplayName(away),homeName=teamDisplayName(home),awayLogo=teamLogo(away),homeLogo=teamLogo(home),awayScore=away.score??"–",homeScore=home.score??"–",statusClass=game.isLive?"status-live pulse":game.isFinal?"status-final":"",statusText=game.isLive?`● ${game.status}`:game.status;let footerText="";if(game.isLive)footerText=game.status;else if(game.isFinal)footerText="COMPLETED";else if(game.date)footerText=new Date(game.date).toLocaleString([],{weekday:"short",hour:"numeric",minute:"2-digit"});return `<article class="game ${game.isLive?"live":""}"><div class="game-header"><span>${escapeHTML(game.league)}</span><span class="${statusClass}">${escapeHTML(statusText)}</span></div><div><div class="team">${awayLogo?`<img class="logo" src="${escapeHTML(awayLogo)}" alt="${escapeHTML(awayName)} logo" onerror="this.style.visibility='hidden'">`:""}<span class="team-name" title="${escapeHTML(awayName)}">${escapeHTML(awayName)}</span><span class="score${game.isFinal&&numericScore(away)!==null&&numericScore(home)!==null&&numericScore(away)>numericScore(home)?" winner":""}${changed.away?" score-changed":""}">${escapeHTML(awayScore)}${changed.away?`<svg class="score-light-trail" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect x="2" y="2" width="96" height="96" rx="9" ry="9" pathLength="100"/></svg>`:""}</span></div><div class="team">${homeLogo?`<img class="logo" src="${escapeHTML(homeLogo)}" alt="${escapeHTML(homeName)} logo" onerror="this.style.visibility='hidden'">`:""}<span class="team-name" title="${escapeHTML(homeName)}">${escapeHTML(homeName)}</span><span class="score${game.isFinal&&numericScore(away)!==null&&numericScore(home)!==null&&numericScore(home)>numericScore(away)?" winner":""}${changed.home?" score-changed":""}">${escapeHTML(homeScore)}${changed.home?`<svg class="score-light-trail" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect x="2" y="2" width="96" height="96" rx="9" ry="9" pathLength="100"/></svg>`:""}</span></div></div><div class="game-footer">${escapeHTML(footerText)}</div></article>`}
+
+// Favorite teams are scoped to their own leagues; abbreviations handle ESPN feed name variations.
+const FAVORITE_TEAMS={
+ "NFL":[["Pittsburgh Steelers","PIT"]],
+ "NCAA FOOTBALL":[["Notre Dame Fighting Irish","ND","NOTRE DAME"],["Penn State Nittany Lions","PSU","PENN STATE"]],
+ "MLB":[["Philadelphia Phillies","PHI"]],
+ "NHL":[["Pittsburgh Penguins","PIT"]],
+ "NBA":[["Boston Celtics","BOS"]]
+};
+const ALERT_LEAGUE_PRIORITY={"NFL":0,"NCAA FOOTBALL":1,"MLB":2,"NHL":3,"NCAA BASKETBALL":4,"NBA":5};
+function normalizeTeamName(value){return String(value||"").toUpperCase().replace(/[^A-Z0-9]+/g," ").trim()}
+function isFavoriteTeam(league,competitor){
+ const names=FAVORITE_TEAMS[league]||[];
+ const full=normalizeTeamName(teamDisplayName(competitor)),abbr=normalizeTeamName(teamShortName(competitor));
+ const id=normalizeTeamName(competitor?.team?.abbreviation);
+ return names.some(aliases=>aliases.some(alias=>{const check=normalizeTeamName(alias);return check===full||check===abbr||check===id||full.startsWith(check+" ")||full.endsWith(" "+check)}))
+}
+function isFavoriteGame(game){return isFavoriteTeam(game.league,game.away)||isFavoriteTeam(game.league,game.home)}
+function alertRank(change){const leagueRank=ALERT_LEAGUE_PRIORITY[change.league]??6;return (change.favoriteScorer?0:change.favoriteGame?1:2)*10+leagueRank}
+function showScoreAlert(changes){
+ if(!changes.length)return;
+ const sorted=[...changes].sort((a,b)=>alertRank(a)-alertRank(b));
+ const change=sorted[0],others=sorted.slice(1);
+ const alertBox=document.getElementById("score-alert"),title=document.getElementById("score-alert-title"),detail=document.getElementById("score-alert-detail"),kicker=document.getElementById("score-alert-kicker"),extra=document.getElementById("score-alert-extra");
+ const labels={"NFL":"FOOTBALL SCORE UPDATE","NCAA FOOTBALL":"COLLEGE FOOTBALL SCORE","MLB":"RUN SCORED!","NBA":"BASKET!","NHL":"GOAL!","NCAA BASKETBALL":"BASKET!"};
+ kicker.textContent=change.favoriteGame?"★ FAVORITE GAME • "+(labels[change.league]||"SCORE UPDATE"):"⚡ "+(labels[change.league]||"SCORE UPDATE")+" ⚡";
+ title.textContent=change.team+" SCORES!";
+ detail.textContent=change.awayName+" "+change.awayScore+" — "+change.homeName+" "+change.homeScore;
+ if(extra){extra.textContent=others.length?"ALSO SCORED: "+others.slice(0,3).map(item=>item.team).join(" • ")+(others.length>3?" • +"+(others.length-3)+" more":""):"";extra.style.display=others.length?"block":"none"}
+ alertBox.classList.remove("show");void alertBox.offsetWidth;alertBox.classList.add("show");
+ clearTimeout(scoreAlertTimer);scoreAlertTimer=setTimeout(()=>alertBox.classList.remove("show"),5200)
+}
+function detectScoreChanges(games){
+ const current=new Map(),changes=[];
+ for(const game of games){
+  const awayScore=numericScore(game.away),homeScore=numericScore(game.home);
+  current.set(game.id,{awayScore,homeScore,league:game.league});
+  if(!previousScores)continue;
+  const prev=previousScores.get(game.id);
+  if(!prev||!game.isLive)continue;
+  const favoriteGame=isFavoriteGame(game);
+  if(awayScore!==null&&prev.awayScore!==null&&awayScore>prev.awayScore)
+   changes.push({league:game.league,team:teamDisplayName(game.away),awayName:teamShortName(game.away),homeName:teamShortName(game.home),awayScore,homeScore:homeScore??"–",favoriteGame,favoriteScorer:isFavoriteTeam(game.league,game.away)});
+  if(homeScore!==null&&prev.homeScore!==null&&homeScore>prev.homeScore)
+   changes.push({league:game.league,team:teamDisplayName(game.home),awayName:teamShortName(game.away),homeName:teamShortName(game.home),awayScore:awayScore??"–",homeScore,favoriteGame,favoriteScorer:isFavoriteTeam(game.league,game.home)});
+ }
+ previousScores=current;
+ if(changes.length)showScoreAlert(changes)
+}
+function renderGame(game){const changed=markChangedScores(game);const away=game.away,home=game.home,awayName=teamDisplayName(away),homeName=teamDisplayName(home),awayLogo=teamLogo(away),homeLogo=teamLogo(home),awayScore=away.score??"–",homeScore=home.score??"–",statusClass=game.isLive?"status-live pulse":game.isFinal?"status-final":"",statusText=game.isLive?`● ${game.status}`:game.status;let footerText="";if(game.isLive)footerText=game.status;else if(game.isFinal)footerText="COMPLETED";else if(game.date)footerText=new Date(game.date).toLocaleString([],{weekday:"short",hour:"numeric",minute:"2-digit"});return `<article class="game ${game.isLive?"live":""}${isFavoriteGame(game)?" favorite-game":""}"><div class="game-header"><span>${escapeHTML(game.league)}</span><span class="${statusClass}">${escapeHTML(statusText)}</span></div><div><div class="team">${awayLogo?`<img class="logo" src="${escapeHTML(awayLogo)}" alt="${escapeHTML(awayName)} logo" onerror="this.style.visibility='hidden'">`:""}<span class="team-name" title="${escapeHTML(awayName)}">${escapeHTML(awayName)}</span><span class="score${game.isFinal&&numericScore(away)!==null&&numericScore(home)!==null&&numericScore(away)>numericScore(home)?" winner":""}${changed.away?" score-changed":""}">${escapeHTML(awayScore)}${changed.away?`<svg class="score-light-trail" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect x="2" y="2" width="96" height="96" rx="9" ry="9" pathLength="100"/></svg>`:""}</span></div><div class="team">${homeLogo?`<img class="logo" src="${escapeHTML(homeLogo)}" alt="${escapeHTML(homeName)} logo" onerror="this.style.visibility='hidden'">`:""}<span class="team-name" title="${escapeHTML(homeName)}">${escapeHTML(homeName)}</span><span class="score${game.isFinal&&numericScore(away)!==null&&numericScore(home)!==null&&numericScore(home)>numericScore(away)?" winner":""}${changed.home?" score-changed":""}">${escapeHTML(homeScore)}${changed.home?`<svg class="score-light-trail" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect x="2" y="2" width="96" height="96" rx="9" ry="9" pathLength="100"/></svg>`:""}</span></div></div><div class="game-footer">${escapeHTML(footerText)}</div></article>`}
 function pageSize(){return window.innerHeight<=520?2:4}
 function renderIdle(title,subtitle){board.innerHTML=`<div id="empty"><h2>${escapeHTML(title)}</h2><div id="idle-clock">--:--</div><p>${escapeHTML(subtitle)}</p></div>`;displayMode="idle"}
 function renderCurrentPage(){if(!displayedGames.length){renderIdle("SPORTS CENTRAL","Waiting for the next game...");return}const size=pageSize(),pages=Math.ceil(displayedGames.length/size);gamePage=gamePage%pages;const games=displayedGames.slice(gamePage*size,gamePage*size+size);board.innerHTML=games.map(renderGame).join("");displayMode="current"}
