@@ -70,9 +70,9 @@ footer{background:#041329;border-top:3px solid #23e6ff;box-shadow:0 -5px 18px #0
 @media(prefers-reduced-motion:reduce){.score-light-trail{display:none}.score.score-changed{animation:none}}
 
 
-/* Favorites: vivid stadium green, brighter than ordinary live games; guests stay unhighlighted. */
-.game.favorite-game{border:2px solid #5dffa6;box-shadow:inset 0 1px 0 #e0ffe488,inset 0 0 17px #35ff8e26,0 0 0 1px #187747,0 0 15px #2cff8f96,0 0 30px #15e87955,0 5px 12px #0009}
-.game.favorite-game.live{border-color:#a0ffd0;box-shadow:inset 0 1px 0 #f0fff6aa,inset 0 0 23px #45ffa344,0 0 0 1px #298655,0 0 23px #53ffadc0,0 0 38px #24ff8a77,0 5px 12px #0009}
+/* Favorites keep the status color (blue normally, green when live); only the glow is stronger. Guests are unchanged. */
+.game.favorite-game{border-color:#248ed2;box-shadow:inset 0 1px 0 #b8edff66,inset 0 0 34px #1e85ed35,0 0 0 1px #031225,0 0 25px #008dff9c,0 0 44px #008dff65,0 5px 12px #0009}
+.game.favorite-game.live{border-color:#48ffad;box-shadow:inset 0 1px 0 #d8ffe388,inset 0 0 34px #0bff8842,0 0 0 1px #031225,0 0 28px #21ffa6a8,0 0 47px #21ffa668,0 5px 12px #0009}
 #score-alert-extra{margin-top:11px;color:#9eeaff;font:700 clamp(11px,1.55vw,15px) "Segoe UI",Arial,sans-serif;letter-spacing:.3px;line-height:1.4}
 @media(max-height:520px){#score-alert-extra{font-size:11px;margin-top:5px}}
 </style>
