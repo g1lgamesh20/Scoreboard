@@ -121,6 +121,12 @@ const FAVORITE_TEAMS={
  "NHL":[["Pittsburgh Penguins","PIT"]],
  "NBA":[["Boston Celtics","BOS"]]
 };
+const GUEST_TEAMS={
+ "NFL":[["Philadelphia Eagles","PHI"]],
+ "MLB":[["New York Yankees","NYY","NY YANKEES"],["Pittsburgh Pirates","PIT"]],
+ "NHL":[["Philadelphia Flyers","PHI"]],
+ "NBA":[["Philadelphia 76ers","PHI","SIXERS","76ERS"]]
+};
 const ALERT_LEAGUE_PRIORITY={"NFL":0,"NCAA FOOTBALL":1,"MLB":2,"NHL":3,"NCAA BASKETBALL":4,"NBA":5};
 function normalizeTeamName(value){return String(value||"").toUpperCase().replace(/[^A-Z0-9]+/g," ").trim()}
 function isFavoriteTeam(league,competitor){
@@ -130,14 +136,25 @@ function isFavoriteTeam(league,competitor){
  return names.some(aliases=>aliases.some(alias=>{const check=normalizeTeamName(alias);return check===full||check===abbr||check===id||full.startsWith(check+" ")||full.endsWith(" "+check)}))
 }
 function isFavoriteGame(game){return isFavoriteTeam(game.league,game.away)||isFavoriteTeam(game.league,game.home)}
-function alertRank(change){const leagueRank=ALERT_LEAGUE_PRIORITY[change.league]??6;return (change.favoriteScorer?0:change.favoriteGame?1:2)*10+leagueRank}
+function isGuestTeam(league,competitor){
+ const names=GUEST_TEAMS[league]||[];
+ const full=normalizeTeamName(teamDisplayName(competitor)),abbr=normalizeTeamName(teamShortName(competitor));
+ const id=normalizeTeamName(competitor?.team?.abbreviation);
+ return names.some(aliases=>aliases.some(alias=>{const check=normalizeTeamName(alias);return check===full||check===abbr||check===id||full.startsWith(check+" ")||full.endsWith(" "+check)}))
+}
+function alertRank(change){
+ const leagueRank=ALERT_LEAGUE_PRIORITY[change.league]??6;
+ // Favorite scorers first, then guest scorers, then other scoring teams.
+ // Inside a tier, use the established league preference; favorite matchups break ties.
+ return (change.favoriteScorer?0:change.guestScorer?1:2)*100+leagueRank*2+(change.favoriteGame?0:1)
+}
 function showScoreAlert(changes){
  if(!changes.length)return;
  const sorted=[...changes].sort((a,b)=>alertRank(a)-alertRank(b));
  const change=sorted[0],others=sorted.slice(1);
  const alertBox=document.getElementById("score-alert"),title=document.getElementById("score-alert-title"),detail=document.getElementById("score-alert-detail"),kicker=document.getElementById("score-alert-kicker"),extra=document.getElementById("score-alert-extra");
  const labels={"NFL":"FOOTBALL SCORE UPDATE","NCAA FOOTBALL":"COLLEGE FOOTBALL SCORE","MLB":"RUN SCORED!","NBA":"BASKET!","NHL":"GOAL!","NCAA BASKETBALL":"BASKET!"};
- kicker.textContent=change.favoriteGame?"★ FAVORITE GAME • "+(labels[change.league]||"SCORE UPDATE"):"⚡ "+(labels[change.league]||"SCORE UPDATE")+" ⚡";
+ kicker.textContent=change.favoriteGame?"★ FAVORITE GAME • "+(labels[change.league]||"SCORE UPDATE"):change.guestScorer?"GUEST TEAM • "+(labels[change.league]||"SCORE UPDATE"):"⚡ "+(labels[change.league]||"SCORE UPDATE")+" ⚡";
  title.textContent=change.team+" SCORES!";
  detail.textContent=change.awayName+" "+change.awayScore+" — "+change.homeName+" "+change.homeScore;
  if(extra){extra.textContent=others.length?"ALSO SCORED: "+others.slice(0,3).map(item=>item.team).join(" • ")+(others.length>3?" • +"+(others.length-3)+" more":""):"";extra.style.display=others.length?"block":"none"}
@@ -154,9 +171,9 @@ function detectScoreChanges(games){
   if(!prev||!game.isLive)continue;
   const favoriteGame=isFavoriteGame(game);
   if(awayScore!==null&&prev.awayScore!==null&&awayScore>prev.awayScore)
-   changes.push({league:game.league,team:teamDisplayName(game.away),awayName:teamShortName(game.away),homeName:teamShortName(game.home),awayScore,homeScore:homeScore??"–",favoriteGame,favoriteScorer:isFavoriteTeam(game.league,game.away)});
+   changes.push({league:game.league,team:teamDisplayName(game.away),awayName:teamShortName(game.away),homeName:teamShortName(game.home),awayScore,homeScore:homeScore??"–",favoriteGame,favoriteScorer:isFavoriteTeam(game.league,game.away),guestScorer:isGuestTeam(game.league,game.away)});
   if(homeScore!==null&&prev.homeScore!==null&&homeScore>prev.homeScore)
-   changes.push({league:game.league,team:teamDisplayName(game.home),awayName:teamShortName(game.away),homeName:teamShortName(game.home),awayScore:awayScore??"–",homeScore,favoriteGame,favoriteScorer:isFavoriteTeam(game.league,game.home)});
+   changes.push({league:game.league,team:teamDisplayName(game.home),awayName:teamShortName(game.away),homeName:teamShortName(game.home),awayScore:awayScore??"–",homeScore,favoriteGame,favoriteScorer:isFavoriteTeam(game.league,game.home),guestScorer:isGuestTeam(game.league,game.home)});
  }
  previousScores=current;
  if(changes.length)showScoreAlert(changes)
